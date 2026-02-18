@@ -119,10 +119,13 @@ A fast way for reviewers to try the system:
 ```bash
 pnpm install
 
-2) Start API
+### 2) Start API
+```bash
 cd apps/api
 pnpm dev
-3) Start Web
+
+### 3) Start Web
+```bash
 cd apps/web
 pnpm dev
 
