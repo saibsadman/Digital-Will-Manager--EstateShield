@@ -1,0 +1,28 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - HOST=0.0.0.0
+    ports:
+      - "4000:4000"
+    volumes:
+      - api_db:/app/apps/api/dev.db
+    command: >
+      sh -c "pnpm -C apps/api prisma db push --accept-data-loss &&
+             pnpm -C apps/api dev"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  api_db:

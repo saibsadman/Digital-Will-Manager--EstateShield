@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ReleaseStatus {
+  ACTIVE
+  RELEASED
+  CANCELED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  passHash  String
+
+  // KDF params for deriving the password key (client-side)
+  kdfSaltB64    String
+  kdfIterations Int
+
+  // Encrypted vault key bundle (password-derived key encrypts the vault key)
+  vaultEncB64    String
+  vaultEncIvB64  String
+  vaultEncTagB64 String
+
+  // (Optional/legacy) recovery blob fields you already had
+  vaultRecB64    String
+  vaultRecIvB64  String
+  vaultRecTagB64 String
+
+  createdAt DateTime @default(now())
+
+  items         VaultItem[]
+  attachments   VaultAttachment[]
+  trustees      Trustee[]
+  deadman       DeadmanConfig?
+  releaseEvents ReleaseEvent[]
+  auditEvents   AuditEvent[]
+}
+
+model VaultItem {
+  id     String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title    String
+  category String
+
+  encB64  String
+  ivB64   String
+  tagB64  String
+  version Int @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VaultAttachment {
+  id     String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  filename String
+  mimeType String
+  size     Int
+
+  encB64 String
+  ivB64  String
+  tagB64 String
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Trustee {
+  id     String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name  String?
+  email String
+  role  String @default("TRUSTEE")
+
+  inviteToken String @unique
+
+  // Recovery package (set by owner). Code is never stored; only hash.
+  codeHash             String?
+  shareKdfSaltB64      String?
+  shareKdfIterations   Int?
+  shareEncB64          String?
+  shareIvB64           String?
+  shareTagB64          String?
+
+  approvals Approval[]
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([inviteToken])
+}
+
+model DeadmanConfig {
+  id     String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  checkInDays Int      @default(30)
+  graceDays   Int      @default(7)
+  lastCheckIn DateTime @default(now())
+  active      Boolean  @default(true)
+
+  approvalsRequired Int @default(1)
+}
+
+model ReleaseEvent {
+  id     String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  status      ReleaseStatus @default(ACTIVE)
+  triggeredAt DateTime      @default(now())
+  releasedAt  DateTime?
+
+  approvalsRequired Int
+  approvalsCount    Int      @default(0)
+
+  approvals Approval[]
+
+  @@index([userId])
+}
+
+model Approval {
+  id String @id @default(cuid())
+
+  releaseEventId String
+  trusteeId      String
+  approvedAt     DateTime @default(now())
+
+  releaseEvent ReleaseEvent @relation(fields: [releaseEventId], references: [id], onDelete: Cascade)
+  trustee      Trustee      @relation(fields: [trusteeId], references: [id], onDelete: Cascade)
+
+  @@unique([releaseEventId, trusteeId])
+  @@index([trusteeId])
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  action    String
+  metaJson  String   @default("{}")
+
+  ip        String?
+  userAgent String?
+
+  prevHash  String
+  hash      String
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([hash])
+}
