@@ -116,62 +116,77 @@ A fast way for reviewers to try the system:
 ## 🚀 Running Locally
 
 ### 1) Install dependencies (repo root)
+
 ```bash
 pnpm install
+```
 
 ### 2) Start API
+
 ```bash
 cd apps/api
 pnpm dev
+```
 
 ### 3) Start Web
+
 ```bash
 cd apps/web
 pnpm dev
+```
 
-Open:
+**Open:**
 
-Web: http://localhost:5173
-
-API: http://localhost:4000 (or whatever your API prints)
+* Web: [http://localhost:5173](http://localhost:5173)
+* API: [http://localhost:4000](http://localhost:4000) (or whatever your API prints)
 
 If using a custom API URL, set:
-apps/web/.env
 
+**`apps/web/.env`**
+
+```env
 VITE_API_URL=http://localhost:4000
-🧪 Running Tests
-API tests
+```
+
+---
+
+## 🧪 Running Tests
+
+### API tests
+
+```bash
 cd apps/api
 pnpm vitest run
-Web crypto tests
+```
+
+### Web crypto tests
+
+```bash
 cd apps/web
 pnpm vitest run
-⚡ Quick Demo Flow (2–3 minutes)
+```
 
-Register + Login
+---
 
-Dashboard → Unlock vault
+## ⚡ Quick Demo Flow (2–3 minutes)
 
-Create a couple encrypted vault items
+1. Register + Login
+2. Dashboard → Unlock vault
+3. Create a couple encrypted vault items
+4. Upload an encrypted attachment (PDF/image)
+5. Trustees → add 2 trustees → generate packages → copy codes
+6. Trigger release (demo)
+7. Open Trustee Portal via invite link / QR:
 
-Upload an encrypted attachment (PDF/image)
+   * Approve → Access → decrypt share → combine shares → decrypt vault locally
+8. Visit `/audit` → Verify integrity (green)
 
-Trustees → add 2 trustees → generate packages → copy codes
+---
 
-Trigger release (demo)
+## 🔐 Security Summary
 
-Open Trustee Portal via invite link / QR:
+See **`docs/security.md`** for the threat model and trust assumptions:
 
-Approve → Access → decrypt share → combine shares → decrypt vault locally
-
-Visit /audit → Verify integrity (green)
-
-🔐 Security Summary
-
-See docs/security.md for the threat model and trust assumptions:
-
-What is encrypted client-side (and what the server never sees)
-
-Trustee and device trust assumptions (e.g., device compromise, XSS, extension risk)
-
-What an attacker gets if they steal the database (ciphertext + integrity evidence)
+* What is encrypted client-side (and what the server never sees)
+* Trustee and device trust assumptions (e.g., device compromise, XSS, extension risk)
+* What an attacker gets if they steal the database (ciphertext + integrity evidence)
