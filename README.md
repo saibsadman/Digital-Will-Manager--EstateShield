@@ -5,7 +5,7 @@ EstateShield is a security-focused **digital inheritance** system where sensitiv
 
 ---
 
-## ⭐ What this project demonstrates (for recruiters)
+## ⭐ What this project demonstrates 
 - **Applied cryptography** with clear client/server boundaries (WebCrypto **AES-GCM**, **PBKDF2**)
 - **Zero-knowledge-ish storage**: server never sees vault plaintext (items or files)
 - **Workflow engineering**: deadman switch → release events → **approval counting**
@@ -118,3 +118,57 @@ A fast way for reviewers to try the system:
 ### 1) Install dependencies (repo root)
 ```bash
 pnpm install
+
+2) Start API
+cd apps/api
+pnpm dev
+3) Start Web
+cd apps/web
+pnpm dev
+
+Open:
+
+Web: http://localhost:5173
+
+API: http://localhost:4000 (or whatever your API prints)
+
+If using a custom API URL, set:
+apps/web/.env
+
+VITE_API_URL=http://localhost:4000
+🧪 Running Tests
+API tests
+cd apps/api
+pnpm vitest run
+Web crypto tests
+cd apps/web
+pnpm vitest run
+⚡ Quick Demo Flow (2–3 minutes)
+
+Register + Login
+
+Dashboard → Unlock vault
+
+Create a couple encrypted vault items
+
+Upload an encrypted attachment (PDF/image)
+
+Trustees → add 2 trustees → generate packages → copy codes
+
+Trigger release (demo)
+
+Open Trustee Portal via invite link / QR:
+
+Approve → Access → decrypt share → combine shares → decrypt vault locally
+
+Visit /audit → Verify integrity (green)
+
+🔐 Security Summary
+
+See docs/security.md for the threat model and trust assumptions:
+
+What is encrypted client-side (and what the server never sees)
+
+Trustee and device trust assumptions (e.g., device compromise, XSS, extension risk)
+
+What an attacker gets if they steal the database (ciphertext + integrity evidence)
