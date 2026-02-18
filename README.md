@@ -139,6 +139,7 @@ pnpm dev
 
 * Web: [http://localhost:5173](http://localhost:5173)
 * API: [http://localhost:4000](http://localhost:4000) 
+
 If using a custom API URL, set:
 
 **`apps/web/.env`**
